@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -18,5 +19,6 @@ func NewServer(router http.Handler, port int) *Server {
 }
 
 func (s *Server) Start() error {
+	log.Printf("Starting server on port %d...", s.Port)
 	return http.ListenAndServe(fmt.Sprintf(":%d", s.Port), s.Router)
 }

@@ -12,7 +12,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	err = app.Start()
+	err = app.Server.Start()
 	if err != nil {
 		log.Fatal(err)
 	}
