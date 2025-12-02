@@ -1,13 +1,13 @@
 package bootstrap
 
 import (
-	"log"
-
 	"github.com/lucas-hill/notes-app/internal/config"
+	appHttp "github.com/lucas-hill/notes-app/internal/http"
+	"github.com/lucas-hill/notes-app/internal/http/handlers"
 )
 
 type Application struct {
-	Router *Server
+	Server *Server
 }
 
 func NewApplication() (*Application, error) {
@@ -18,17 +18,16 @@ func NewApplication() (*Application, error) {
 		return nil, err
 	}
 
-	router := NewServer(container, cfg)
-	return &Application{
-		Router: router,
-	}, nil
-}
+	healthHandler := handlers.NewHealthHandler(container.DB)
 
-func (a *Application) Start() error {
-	log.Printf("Starting server on port %d...", a.Router.Port)
-	if err := a.Router.Start(); err != nil {
-		return err
+	routeDeps := appHttp.RouteDeps{
+		Health: healthHandler,
 	}
+	router := appHttp.NewRouter(routeDeps)
 
-	return nil
+	server := NewServer(router, cfg.AppPort)
+
+	return &Application{
+		Server: server,
+	}, nil
 }
